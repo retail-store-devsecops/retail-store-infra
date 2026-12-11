@@ -1,0 +1,104 @@
+name: Terraform IaC & Trivy Security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+  security-events: write
+  pull-requests: write
+
+env:
+  TF_WORKING_DIR: environments/dev
+  AWS_REGION: eu-west-1
+
+jobs:
+  validate-and-scan:
+    name: Format, Validate & Trivy IaC Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.10.5"
+
+      - name: Terraform Format Check
+        run: terraform fmt -check -recursive
+
+      - name: Terraform Validate (Bootstrap)
+        working-directory: bootstrap
+        run: |
+          terraform init -backend=false
+          terraform validate
+
+      - name: Terraform Validate (Dev Environment)
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        run: |
+          terraform init -backend=false
+          terraform validate
+
+      - name: Trivy IaC Security Scan (SARIF for GitHub Security Tab)
+        uses: aquasecurity/trivy-action@0.30.0
+        with:
+          scan-type: config
+          scan-ref: .
+          trivyignores: .trivyignore.yaml
+          skip-dirs: environments/dev/.terraform/modules/eks.eks/examples
+          format: sarif
+          output: trivy-iac-results.sarif
+          severity: HIGH,CRITICAL
+
+      - name: Upload Trivy SARIF to GitHub Code Scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy-iac-results.sarif
+
+      - name: Trivy IaC Quality Gate (Block HIGH/CRITICAL Misconfigurations)
+        uses: aquasecurity/trivy-action@0.30.0
+        with:
+          scan-type: config
+          scan-ref: .
+          trivyignores: .trivyignore.yaml
+          skip-dirs: environments/dev/.terraform/modules/eks.eks/examples
+          format: table
+          exit-code: "1"
+          severity: HIGH,CRITICAL
+
+  plan:
+    name: Terraform Plan (AWS OIDC)
+    needs: validate-and-scan
+    if: vars.AWS_TERRAFORM_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ env.TF_WORKING_DIR }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS Credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_TERRAFORM_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.10.5"
+
+      - name: Terraform Init
+        run: terraform init
+
+      - name: Terraform Plan
+        run: terraform plan -no-color -input=false
+

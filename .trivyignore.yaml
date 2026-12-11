@@ -1,0 +1,23 @@
+# Documented Trivy IaC Architectural Risk Exceptions
+# Every exception requires an explicit DevSecOps / AWS Free-Tier justification.
+misconfigurations:
+  - id: AVD-AWS-0132
+    paths:
+      - bootstrap/main.tf
+    statement: >-
+      State bucket uses SSE-S3 (AES256) + TLS-only policy + Public Access Block
+      instead of a Customer-Managed KMS Key to avoid non-Free-Tier KMS CMK monthly fees ($1/key/mo).
+
+  - id: AVD-AWS-0040
+    statement: >-
+      Intentional architecture: all EKS worker nodes and RDS instances live in private/isolated subnets,
+      while the IAM-authenticated EKS API endpoint remains reachable by GitHub Actions & local kubectl without a paid VPN/Bastion.
+
+  - id: AVD-AWS-0041
+    statement: >-
+      GitHub-hosted Actions runners use dynamic public IP ranges to reach the IAM/Access-Entry-protected EKS API endpoint.
+
+  - id: AVD-AWS-0104
+    statement: >-
+      EKS private worker nodes require outbound egress via the single NAT Gateway to pull container images,
+      Helm charts, and ArgoCD Git repositories from GitHub.

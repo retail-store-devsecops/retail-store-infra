@@ -1,0 +1,15 @@
+project_name         = "retail-store"
+environment          = "dev"
+aws_region           = "eu-west-1"
+azs                  = ["eu-west-1a", "eu-west-1b"]
+vpc_cidr             = "10.0.0.0/16"
+kubernetes_version   = "1.36"
+node_instance_types  = ["m7i-flex.large"]
+node_min_size        = 1
+node_desired_size    = 2
+node_max_size        = 3
+rds_instance_class   = "db.t4g.micro"
+enable_catalog_rds   = true
+enable_orders_rds    = true
+github_org           = "retail-store-devsecops"
+create_oidc_provider = true
