@@ -28,7 +28,7 @@ jobs:
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: "1.10.5"
+          terraform_version: "1.16.6"
 
       - name: Terraform Format Check
         run: terraform fmt -check -recursive
@@ -46,7 +46,7 @@ jobs:
           terraform validate
 
       - name: Trivy IaC Security Scan (SARIF for GitHub Security Tab)
-        uses: aquasecurity/trivy-action@0.30.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: config
           scan-ref: .
@@ -58,12 +58,12 @@ jobs:
 
       - name: Upload Trivy SARIF to GitHub Code Scanning
         if: always()
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: trivy-iac-results.sarif
 
       - name: Trivy IaC Quality Gate (Block HIGH/CRITICAL Misconfigurations)
-        uses: aquasecurity/trivy-action@0.30.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: config
           scan-ref: .
@@ -94,7 +94,7 @@ jobs:
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: "1.10.5"
+          terraform_version: "1.16.6"
 
       - name: Terraform Init
         run: terraform init
