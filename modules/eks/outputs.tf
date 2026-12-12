@@ -43,3 +43,8 @@ output "cluster_security_group_id" {
   value       = module.eks.cluster_security_group_id
 }
 
+output "aws_lb_controller_role_arn" {
+  description = "IRSA IAM Role ARN for the AWS Load Balancer Controller"
+  value       = module.aws_lb_controller_irsa.arn
+}
+

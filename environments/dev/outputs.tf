@@ -53,3 +53,8 @@ output "github_infra_ci_role_arn" {
   value       = module.github_oidc.infra_ci_role_arn
 }
 
+output "aws_lb_controller_role_arn" {
+  description = "IRSA IAM Role ARN for AWS Load Balancer Controller in kube-system"
+  value       = module.eks.aws_lb_controller_role_arn
+}
+
