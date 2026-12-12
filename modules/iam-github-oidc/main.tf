@@ -42,7 +42,7 @@ data "aws_iam_policy_document" "app_ci_assume_role" {
     condition {
       test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_org}/${var.app_repo_name}:*"]
+      values   = ["repo:${var.github_org}*/${var.app_repo_name}*:*"]
     }
   }
 }
@@ -106,7 +106,7 @@ data "aws_iam_policy_document" "infra_ci_assume_role" {
     condition {
       test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_org}/${var.infra_repo_name}:*"]
+      values   = ["repo:${var.github_org}*/${var.infra_repo_name}*:*"]
     }
   }
 }
