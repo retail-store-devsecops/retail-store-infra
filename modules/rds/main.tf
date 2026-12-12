@@ -9,11 +9,11 @@ resource "aws_security_group" "rds" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "from_eks_nodes" {
-  for_each = toset(var.allowed_security_group_ids)
+  count = length(var.allowed_security_group_ids)
 
   security_group_id            = aws_security_group.rds.id
   description                  = "Allow ${var.engine} TCP ${var.port} from EKS worker node SG"
-  referenced_security_group_id = each.value
+  referenced_security_group_id = var.allowed_security_group_ids[count.index]
   from_port                    = var.port
   to_port                      = var.port
   ip_protocol                  = "tcp"

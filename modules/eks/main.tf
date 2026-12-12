@@ -47,10 +47,12 @@ module "eks" {
   # Private-Subnet Managed Node Group (Free-Tier eligible ON_DEMAND instances only - no Spot)
   eks_managed_node_groups = {
     main = {
-      name           = "${var.cluster_name}-ng"
-      capacity_type  = "ON_DEMAND"
-      instance_types = var.node_instance_types
-      subnet_ids     = var.private_subnet_ids
+      name                     = "main"
+      iam_role_use_name_prefix = false
+      iam_role_name            = "${var.cluster_name}-node-role"
+      capacity_type            = "ON_DEMAND"
+      instance_types           = var.node_instance_types
+      subnet_ids               = var.private_subnet_ids
 
       min_size     = var.node_min_size
       desired_size = var.node_desired_size
