@@ -58,3 +58,8 @@ output "aws_lb_controller_role_arn" {
   value       = module.eks.aws_lb_controller_role_arn
 }
 
+output "external_secrets_role_arn" {
+  description = "IRSA IAM Role ARN for External Secrets Operator in external-secrets"
+  value       = module.eks.external_secrets_role_arn
+}
+

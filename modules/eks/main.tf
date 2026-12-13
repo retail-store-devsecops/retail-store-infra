@@ -138,3 +138,52 @@ module "aws_lb_controller_irsa" {
 
   tags = var.tags
 }
+
+# Least-privilege IRSA Role for External Secrets Operator (reads RDS & Tailscale secrets from AWS Secrets Manager)
+data "aws_caller_identity" "current" {}
+data "aws_region" "current" {}
+
+data "aws_iam_policy_document" "external_secrets" {
+  statement {
+    sid    = "ReadRetailStoreSecretsManager"
+    effect = "Allow"
+    actions = [
+      "secretsmanager:GetResourcePolicy",
+      "secretsmanager:GetSecretValue",
+      "secretsmanager:DescribeSecret",
+      "secretsmanager:ListSecretVersionIds",
+    ]
+    resources = [
+      "arn:aws:secretsmanager:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:secret:retail-store/*",
+      "arn:aws:secretsmanager:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:secret:rds!db-*",
+    ]
+  }
+}
+
+resource "aws_iam_policy" "external_secrets" {
+  name        = "${var.cluster_name}-external-secrets-policy"
+  description = "Least-privilege read access to retail-store and RDS secrets in AWS Secrets Manager"
+  policy      = data.aws_iam_policy_document.external_secrets.json
+  tags        = var.tags
+}
+
+module "external_secrets_irsa" {
+  source  = "terraform-aws-modules/iam/aws//modules/iam-role-for-service-accounts"
+  version = "~> 6.0"
+
+  name            = "${var.cluster_name}-external-secrets-irsa"
+  use_name_prefix = false
+
+  policies = {
+    secrets_manager = aws_iam_policy.external_secrets.arn
+  }
+
+  oidc_providers = {
+    eks = {
+      provider_arn               = module.eks.oidc_provider_arn
+      namespace_service_accounts = ["external-secrets:external-secrets"]
+    }
+  }
+
+  tags = var.tags
+}

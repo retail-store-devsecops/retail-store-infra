@@ -48,3 +48,8 @@ output "aws_lb_controller_role_arn" {
   value       = module.aws_lb_controller_irsa.arn
 }
 
+output "external_secrets_role_arn" {
+  description = "IRSA IAM Role ARN for External Secrets Operator"
+  value       = module.external_secrets_irsa.arn
+}
+
